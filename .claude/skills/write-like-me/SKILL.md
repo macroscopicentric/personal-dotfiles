@@ -113,6 +113,9 @@ this is what i meant: <link>. lmk if i should explain more
 **Voice:** Complete sentences, sentence case, structured with sections when long. Achievement-oriented in reviews. Hedges with explicit reasoning rather than vague qualifiers. Acronyms expanded on first use. Footnotes for tangential context. **Always capitalize "I".** Periods at end of every sentence.
 
 ### Work commit titles (pre-Claude corpus, m3-services / sp-ux-service)
+
+**Take the voice from these, not the layout.** The `[QOM-XXXX]` prefix below is historical; the current title format is defined by the repo's own CLAUDE.md, not here. What still holds: imperative mood, sentence case, one specific concrete change, no filler.
+
 ```
 [QOM-742] Fix BigDecimal to double typing
 [QOM-823] Round deposit calculations to two decimal places
@@ -233,7 +236,7 @@ Patterns:
 | PR / Jira comment | Semi-formal | Direct, no preamble; "+1", "yeah, ship it", "hmm i don't think..." |
 | Jira ticket description | Semi-formal | Same as PR description |
 | Inline review reply | Semi-formal | "oh good catch, fixed" / "lmk if i should explain more" |
-| Aligned commit title | Formal | `[QOM-XXXX] fix: short imperative` |
+| Aligned commit title | Formal | Short imperative; title format per the repo's CLAUDE.md |
 | Aligned commit body | Formal | Absent, or bullet list, or 1–2 sentence why |
 | Tech spec / design doc | Formal | Sections, complete sentences, footnotes, define terms |
 | Perf review | Formal | `[Strong verb] [framing] — [specific examples]` |
