@@ -42,9 +42,6 @@ eval "$(/opt/homebrew/bin/brew shellenv)"
 # check for zsh-completions
 if type brew &>/dev/null; then
     FPATH=$(brew --prefix)/share/zsh-completions:$FPATH
-
-    autoload -Uz compinit
-    compinit
 fi
 
 # check for eza (installed via brew), gives fancier ls output
@@ -95,8 +92,11 @@ bbsnippet() {
 
 # nvm
 export NVM_DIR="$HOME/.nvm"
-[ -s "/usr/local/opt/nvm/nvm.sh" ] && \. "/usr/local/opt/nvm/nvm.sh"  # This loads nvm
-[ -s "/usr/local/opt/nvm/etc/bash_completion.d/nvm" ] && \. "/usr/local/opt/nvm/etc/bash_completion.d/nvm"  # This loads nvm bash_completion
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+
+# mise (overrides nvm for projects with .tool-versions)
+eval "$(mise activate zsh)"
 
 # python
 eval "$(pyenv init -)"
@@ -136,8 +136,8 @@ export PATH="${KREW_ROOT:-$HOME/.krew}/bin:/opt/homebrew/opt/openjdk@17/bin:$PAT
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
 
-# libpq
-export PATH="/usr/local/opt/libpq/bin:$PATH"
+# libpq: postgres CLI tools (psql, pg_dump) without the server; keg-only so needs explicit PATH
+export PATH="/opt/homebrew/opt/libpq/bin:$PATH"
 export CDPATH="$HOME/coding/qom-meta-worktrees:$CDPATH"
 
 test -e "${HOME}/.iterm2_shell_integration.zsh" && source "${HOME}/.iterm2_shell_integration.zsh"

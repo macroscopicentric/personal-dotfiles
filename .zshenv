@@ -1,6 +1,4 @@
 export PATH=/usr/local/bin:$PATH
-export PATH=/Applications/Postgres.app/Contents/Versions/latest/bin:$PATH
-export PATH=/usr/local/heroku/bin:$PATH
 
 # This one is for poetry, which doesn't recommend homebrew as a formal
 # installation path and also puts itself somewhere weird.
@@ -11,10 +9,9 @@ export PATH="/Users/rachel/.local/bin:$PATH"
 alias python=python3
 
 export EDITOR=subl
-export NVM_DIR="/Volumes/UsersHD/rachel/.nvm"
+export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"  # This loads nvm
-export BEADS_DIR="/Users/rachel/coding/aligned/.beads"
-export JAVA_HOME=$(/usr/libexec/java_home -v 17)
+export JAVA_HOME=$(/usr/libexec/java_home -v 17 2>/dev/null)
 
 # Waterworks SP helper functions — defined here (not .zshrc) so they work in
 # non-interactive shells (e.g. Claude Code's Bash tool).
@@ -38,5 +35,8 @@ function sp-fe-dev {
   (cd "$(_find_sp_all_in_one)/sp-fe" && ng serve --configuration=local)
 }
 function sp-fe-local {
-  (cd "$(_find_sp_all_in_one)/sp-fe" && ng serve --configuration=compose)
+  local sp_root="$(_find_sp_all_in_one)"
+  # Source the worktree's .env so SP_UX_PORT etc. flow into proxy.conf.cjs
+  [[ -f "$sp_root/.env" ]] && { set -a; source "$sp_root/.env"; set +a; }
+  (cd "$sp_root/sp-fe" && ng serve --configuration=compose --proxy-config proxy.conf.cjs)
 }
