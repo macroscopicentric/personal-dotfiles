@@ -1,11 +1,6 @@
 # Writing practice
 
-The `aligned-way-communication` plugin encodes a set of writing rules and applies them to
-everything Claude drafts. This page is the reasoning behind those rules — what they come from and
-why they work. Read it once; you do not need it to use the plugin.
-
-The rules themselves live in the plugin. Where they disagree with this page, the plugin wins:
-it is the thing that runs.
+This is a doc to explain the rules mostly within this skill (drafting-for-humans) but also in the plain.md output styles. All of the guidance in both docs is pulled from an academic tradition of communication studies. This doc is the explanation, not the guidance itself, for humans who are curious about the background.
 
 ## Why bother
 
@@ -202,22 +197,6 @@ description or a ticket the feedback loop already exists as review comments, and
 it exists as the next message. It is worth the effort for one category only — long-lived living
 documents that many people read and nobody owns day to day, such as a Confluence page that has
 been the reference for a year. There, nobody is going to tell you it stopped making sense.
-
-## Using it
-
-```
-/plugin install aligned-way-communication
-```
-
-| Piece                       | What it does                                                               |
-| --------------------------- | -------------------------------------------------------------------------- |
-| `drafting-for-humans` skill | the tier model, applied to a specific draft                                |
-| `/build-voice-profile`      | interviews you and generates a `write-like-me` skill from your own writing |
-| `/install-output-style`     | installs the `plain` output style into your Claude config                  |
-
-The output style is the one piece with an ongoing cost: it modifies the system prompt, so it is
-re-read on every turn of every session — roughly 2k tokens. That is why installing it is a separate
-command rather than automatic. The skill and commands cost nothing until invoked.
 
 ## Sources
 
