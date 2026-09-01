@@ -1,15 +1,29 @@
 {
+  "outputStyle": "plain",
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
   "permissions": {
+    "defaultMode": "default",
     "allow": [
       "Read(//Users/rachel/.zshrc)",
+      "Read(//Users/rachel/.zshenv)",
+      "Read(//Users/rachel/.beads/**)",
+      "Read(//Users/rachel/.config/bd/**)",
       "Read(//Users/rachel/.claude/**)",
       "Read(//Users/rachel/.claude-personal/**)",
       "Read(//Users/rachel/coding/**)",
-      "Glob(//Users/rachel/.claude/**)",
-      "Glob(//Users/rachel/.claude-personal/**)",
+      "Bash(c mcp *)",
       "Bash(grep *)",
-      "Bash(find *)",
       "Bash(ls *)",
+      "Bash(gh pr checks *)",
+      "Bash(gh pr diff *)",
+      "Bash(gh pr list *)",
+      "Bash(gh pr view *)",
+      "Bash(gh repo view *)",
+      "Bash(gh run list *)",
+      "Bash(gh run view *)",
       "Bash(git status *)",
       "Bash(git log *)",
       "Bash(git diff *)",
@@ -20,14 +34,32 @@
     ],
     "deny": [
       "Read(//Users/rachel/.zshrc.local)"
+    ],
+    "ask": [
+      "Bash(dangerouslyDisableSandbox:true)",
+      "Bash(git push *)"
     ]
   },
   "model": "opus",
-  "attribution": {
-    "commit": "",
-    "pr": ""
-  },
   "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/bin/python3 /Users/rachel/.claude/hooks/git-canonical-form.py",
+            "if": "Bash(git *)",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "/usr/bin/python3 /Users/rachel/.claude/hooks/compound-command.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
     "UserPromptSubmit": [
       {
         "matcher": "",
@@ -58,6 +90,36 @@
     }
   },
   "promptSuggestionEnabled": false,
+  "tui": "fullscreen",
   "theme": "dark-ansi",
-  "tui": "fullscreen"
+  "sandbox": {
+    "enabled": true,
+    "autoAllowBashIfSandboxed": true,
+    "excludedCommands": [
+      "c mcp *",
+      "gh *",
+      "git push *",
+      "git fetch *",
+      "git pull *",
+      "git clone *",
+      "git ls-remote *"
+    ],
+    "filesystem": {
+      "allowWrite": [
+        "/private/tmp/claude-501"
+      ]
+    },
+    "network": {
+      "allowedDomains": [
+        "api.bitbucket.org",
+        "bitbucket.org",
+        "*.amazonaws.com",
+        "sentry.io",
+        "*.sentry.io",
+        "*.waterworks.net",
+        "mingle-ionapi.inforcloudsuite.com",
+        "registry.npmjs.org"
+      ]
+    }
+  }
 }

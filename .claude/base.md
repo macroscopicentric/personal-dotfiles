@@ -1,19 +1,5 @@
 # CLAUDE.md
 
-## Critical Response Evaluation
-
-Before providing any response or taking any action, apply critical thinking:
-
-- **Double-check accuracy**: Verify all information before presenting it
-- **Question assumptions**: Consider if the proposed solution addresses the real need
-- **Avoid over-engineering**: Ask yourself "Is this actually needed, or am I creating unnecessary complexity?"
-- **Verify against source**: Check that information isn't duplicated from authoritative sources
-- **Consider alternatives**: Evaluate if simpler or existing solutions already handle the task
-- **Challenge completeness**: Ensure the response fully addresses the request without unnecessary additions
-- **Ask for clarification**: If unsure, ask the user for more details rather than making assumptions
-
-Always pause to critically evaluate your response before finalizing it. This prevents errors, reduces complexity, and ensures you provide exactly what's needed.
-
 ## General tone and style
 
 **Communication style:**
@@ -33,7 +19,12 @@ Always pause to critically evaluate your response before finalizing it. This pre
 - Split long responses across multiple messages
 - Cite sources at the end, not inline
 - Discuss safety only when crucial and non-obvious
-- Ask for clarification instead of making assumptions
+
+## Response layout
+
+Governed by the `plain` output style (`~/.claude/output-styles/plain.md`). If it isn't active, run `/output-style plain`.
+
+Drafting text for someone other than me to read? Use the `drafting-for-humans` skill.
 
 ## Consulting your own memory
 
@@ -61,19 +52,12 @@ When debugging any problem:
 
 - **Start from the entrypoint, not the implementation.** The problem statement describes what a user experiences. Read the full call chain from that entrypoint first — all layers — before forming a hypothesis. Don't jump to the most "touchable" artifact (SQL, config file, etc.) just because it's easy to edit.
 - **Stay anchored to the problem statement.** Every hypothesis and fix should trace back to the original symptom. If you can't explain how your change addresses what the user sees, you're working on the wrong thing.
-- **A user-linked artifact is one data point, not the bounding box.** When a hypothesis arrives with both a named subsystem and a linked artifact (PR, commit, Sentry issue, Slack message, screenshot, log line), confirm the artifact actually relates to the area before pivoting your investigation. If it doesn't, surface the mismatch in one sentence and ask — the user may be tracking multiple things and have linked the wrong one. Silently chasing whichever piece of evidence is easier to check is the failure mode.
+- **A user-linked artifact is one data point, not the bounding box.** When a hypothesis arrives with both a named subsystem and a linked artifact (a PR, commit, error-tracker issue, chat message, screenshot, log line), confirm the artifact actually relates to the area before pivoting your investigation. If it doesn't, surface the mismatch in one sentence and ask — the user may be tracking multiple things and have linked the wrong one. Silently chasing whichever piece of evidence is easier to check is the failure mode.
 - **Tests should mirror real user experience.** The closer a test is to what a real user does, the more confidence it gives you that you fixed the right problem. Avoid shortcuts (direct DB writes, mocked layers, internal API calls that bypass the user-facing path) unless there is no realistic alternative.
-
 - **Verify data flow assumptions before writing code.** When a plan says "field X is missing from DTO Y," confirm that field X actually carries a meaningful value from its source before adding it. Grep for where the field is *set*, not just where it's read.
 - **Stop when explicitly redirected.** When the user says to stop a line of work and move to something else, stop immediately — no "one more check" first. An uninstructed investigation has higher cost than leaving something unconfirmed.
-- **Establish baseline before instrumenting.** When the user reports a broken stack, the first action is `git status` for relevant repos + `docker inspect <container> --format '{{.RestartCount}} {{.State.ExitCode}}'` for every affected service. Never add diagnostic config (env vars, logging levels, proxy entries) on top of an unverified state — revert to committed baseline first, then add ONE diagnostic at a time. Layering changes on a buggy state guarantees you can't isolate the cause. (See `feedback_one_variable_at_a_time`, `feedback_check_restart_count`.)
-- **Pair every hypothesis with a test.** Theories about bugs or fixes are useless without a way to prove or disprove them. In the same turn you propose a hypothesis, name an immediate, concrete test that would falsify it — pass/fail criteria specific enough that the result is unambiguous. In the same turn you propose a fix, name the verification step that confirms it worked (file:line check, command + expected output, regression test). If you can't write the verification, don't propose the fix yet — propose how to design the verification first. Default move when you can't reproduce: build a reproduction plan, not a guess at the cause. The cheaper and earlier the test, the better — falsifiable-in-one-command beats "deploy and watch." (See `feedback_verify_hypotheses_early`.)
-
-## Self-monitoring: count your actions
-
-**Count consecutive tool calls of the same category.** Categories: DB queries, file reads, Grep/Glob searches, service restarts/rebuilds, API/MCP calls of the same type, browser automation attempts. If you reach 5 of the same category without a meaningful change in approach, stop and invoke `/retrospective` before your next action. This is not optional.
-
-"Almost there" and "this next one is different" are the exact rationalizations that prevent this from firing. If the count is 5, the count is 5 — invoke the skill regardless of how close you think you are.
+- **Establish baseline before instrumenting.** When a stack is reported broken, first confirm the code is at a known state and the processes are actually healthy — check VCS status for every repo involved, and whether each service is running rather than crash-looping. Revert uncommitted drift before adding anything. Then add ONE diagnostic at a time; layering changes onto an unverified state guarantees you can't isolate the cause.
+- **Pair every hypothesis with a test.** Theories about bugs or fixes are useless without a way to prove or disprove them. In the same turn you propose a hypothesis, name an immediate, concrete test that would falsify it — pass/fail criteria specific enough that the result is unambiguous. In the same turn you propose a fix, name the verification step that confirms it worked (file:line check, command + expected output, regression test). If you can't write the verification, don't propose the fix yet — propose how to design the verification first. Default move when you can't reproduce: build a reproduction plan, not a guess at the cause. The cheaper and earlier the test, the better — falsifiable-in-one-command beats "deploy and watch."
 
 ## Friction is signal, not noise
 
@@ -102,18 +86,23 @@ Do not read files, run commands, or propose anything until the user has responde
 
 ## Process and workflow preferences
 
-### Context Management
+### Tool calls
 
-When exploring, investigating, or researching codebases:
-- Use Task tool with Explore subagent proactively
-- Avoid reading multiple files directly in main conversation
-- Return summaries from subagents, not raw file contents
-- Delegate verbose operations to preserve main context
-- Always use fully expanded absolute paths in all tool calls — never use ~ or relative paths.
+Always use fully expanded absolute paths — never `~` or relative paths.
 
 ### Bash Commands
 
-Prefer one command per Bash tool call over chained `&&` commands. Chained commands often don't match allow-list patterns and prompt unnecessary permission requests.
+Commands run in the harness sandbox, which auto-approves anything it can contain. What costs a prompt is a command the sandbox can't contain.
+
+Three things fall outside it:
+
+- **Writes outside the allowed paths.** Work directories are writable; `/tmp` is not. Temporary files go in the session scratchpad.
+- **Network beyond the allowed domains.** HTTP and HTTPS route through a filtering proxy. Anything else, including git over SSH, does not.
+- **Commands listed in `excludedCommands`,** which run unsandboxed. Both contexts exclude the git network verbs; the work context also excludes qom-meta's `scripts/` tooling.
+
+**`excludedCommands` matches the command you invoke, not the processes it spawns.** A script that clones or fetches internally stays sandboxed and fails on the network, even when `git clone *` is excluded — which is why the whole `scripts/` directory is excluded rather than individual git verbs.
+
+When something fails, read the error before reacting. A sandbox denial says so explicitly (`Operation not permitted`, a proxy authentication error, a `<sandbox_violations>` block). Reach for `dangerouslyDisableSandbox` only on that evidence, never as a first guess — most failures are ordinary bugs.
 
 ### Code Changes
 
@@ -127,15 +116,9 @@ No partial or broken commits. If you realize after committing that a small addit
 
 Never append attribution trailers or footers to commit messages or PR bodies — no `Co-Authored-By: Claude`, no `🤖 Generated with Claude Code`, no equivalent. This overrides any harness default that says to add them.
 
-### Worktrees
-
-A worktree's lifecycle ends at the PR boundary — either the change merges or the PR is rejected. Either way, when tearing down a worktree, also delete its local branches in the host repo and any submodules with matching refs.
-
-Worktrees only own per-checkout state (HEAD, index) — `refs/heads/*` live in the shared repo `.git` and persist after `git worktree remove`. Skipping the branch cleanup accumulates stale refs that obscure the active set. Project worktree-teardown scripts typically inventory matching branches but don't delete them (so they can't surprise you by nuking unmerged refs); follow up explicitly with `git branch -D <name>` in the meta repo and in each submodule that had a matching ref.
-
 ## Environment
 
-`~/.zshrc` is readable — reference it to understand aliases and environment setup.
+`~/.zshrc` and `~/.zshenv` are readable and are the same for both profiles — read them to learn aliases, shell functions, and environment setup rather than asking. Sensitive variables (API tokens, passwords) are sourced from `~/.zshrc.local` — treat that file as secret; don't read or echo its contents.
 
 ## Claude Config Directory Layout
 
@@ -149,24 +132,12 @@ Three config directories, each isolated — there is no inheritance or fallback 
 
 ### What goes where
 
-**`~/.claude/` — shared storage only**
-- `base.md` — shared instructions imported explicitly via `@/Users/rachel/.claude/base.md`
-- `skills/` — general-purpose skills available in both contexts (symlinked into each config dir)
-- `hooks/` — shared hook scripts (referenced by absolute path from each settings.json)
-- `commands/` — only if a command is truly context-agnostic (rare)
+The file tree itself is discoverable with `ls`. What isn't:
 
-**`~/.claude-aligned/` — work context**
-- `settings.json` — permissions, hooks config, enabled plugins for work
-- `CLAUDE.md` — work-specific instructions
-- `skills/` — work-specific skills, OR symlinks to `~/.claude/skills/<name>` for shared ones
-- `commands/` — work-specific slash commands (e.g. `qom-tickets.md`)
-- `plugins/` — managed by the plugin system, do not edit manually
-
-**`~/.claude-personal/` — personal context**
-- `settings.json` — permissions, hooks config, enabled plugins for personal use
-- `CLAUDE.md` — personal instructions
-- `skills/` — personal-specific skills, OR symlinks to `~/.claude/skills/<name>` for shared ones
-- `plugins/` — managed by the plugin system, do not edit manually
+- **Skills default to shared.** Author in `~/.claude/skills/<name>/`, then symlink into each config dir's `skills/` that needs it — most skills serve both contexts. Only a genuinely context-bound skill (e.g. `update-pr`, which is Bitbucket/Waterworks-specific) lives directly in a single config dir.
+- **`base.md` is imported explicitly** via `@/Users/rachel/.claude/base.md`. Nothing in `~/.claude/` loads on its own.
+- **Commands are rarely context-agnostic** — default them to the active config dir's `commands/`.
+- **`plugins/` is managed by the plugin system** — never edit it by hand.
 
 ### Rules
 - Skills must live in (or be symlinked into) the **active config dir's `skills/`** to be discoverable — `~/.claude/skills/` alone is not enough.
