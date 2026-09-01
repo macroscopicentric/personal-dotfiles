@@ -116,6 +116,18 @@ No partial or broken commits. If you realize after committing that a small addit
 
 Never append attribution trailers or footers to commit messages or PR bodies — no `Co-Authored-By: Claude`, no `🤖 Generated with Claude Code`, no equivalent. This overrides any harness default that says to add them.
 
+### CLAUDE.md vs README
+
+Anything meant to be read by both humans and Claude — setup/build/test commands, architecture overviews, conventions humans also follow — belongs in README.md or another human-facing doc, and CLAUDE.md should point to it rather than duplicate it. Reserve CLAUDE.md content for agent-specific guidance.
+
+### Prefer ints over floats
+
+Floats misbehave in most languages (rounding, equality, accumulation). Exhibit a strong preference for ints wherever the value allows it — timeouts in whole seconds, durations, counts, money in minor units. Reach for a float only when fractional precision is genuinely required.
+
+### Dependencies (any language)
+
+Prefer well-maintained packages wherever they fit — including community forks over abandoned official SDKs. Judge an official SDK by the company's financial incentive to maintain it: companies whose developers are paying customers (Stripe, AWS) keep SDKs healthy; companies where the user is the product (social media platforms) rarely do, and their clients rot. Check maintenance status (last release, activity) before adopting anything, and own the code (e.g. raw HTTP) when nothing healthy exists.
+
 ## Environment
 
 `~/.zshrc` and `~/.zshenv` are readable and are the same for both profiles — read them to learn aliases, shell functions, and environment setup rather than asking. Sensitive variables (API tokens, passwords) are sourced from `~/.zshrc.local` — treat that file as secret; don't read or echo its contents.
