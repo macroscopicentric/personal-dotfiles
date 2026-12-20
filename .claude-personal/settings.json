@@ -1,11 +1,9 @@
 {
-  "outputStyle": "plain",
   "attribution": {
     "commit": "",
     "pr": ""
   },
   "permissions": {
-    "defaultMode": "default",
     "allow": [
       "Read(//Users/rachel/.zshrc)",
       "Read(//Users/rachel/.zshenv)",
@@ -15,8 +13,6 @@
       "Read(//Users/rachel/.claude-personal/**)",
       "Read(//Users/rachel/coding/**)",
       "Bash(c mcp *)",
-      "Bash(grep *)",
-      "Bash(ls *)",
       "Bash(gh pr checks *)",
       "Bash(gh pr diff *)",
       "Bash(gh pr list *)",
@@ -24,21 +20,48 @@
       "Bash(gh repo view *)",
       "Bash(gh run list *)",
       "Bash(gh run view *)",
-      "Bash(git status *)",
-      "Bash(git log *)",
-      "Bash(git diff *)",
-      "Bash(git show *)",
-      "Bash(git blame *)",
-      "Bash(git branch *)",
-      "Bash(git remote *)"
+      "Bash(git *)",
+      "mcp__fly-mcp__get_*",
+      "mcp__fly-mcp__list_*",
+      "mcp__fly-mcp__wait_for_machine_state"
     ],
     "deny": [
+      "Bash(git * --no-verify*)",
+      "Bash(git -C * clean*)",
+      "Bash(git -C * commit * -n*)",
+      "Bash(git -C * commit -n*)",
+      "Bash(git -C * push * main*)",
+      "Bash(git -C * push * master*)",
+      "Bash(git -C * push *+main*)",
+      "Bash(git -C * push *+master*)",
+      "Bash(git -C * push *:main*)",
+      "Bash(git -C * push *:master*)",
+      "Bash(git -C * reset --hard*)",
+      "Bash(git clean *)",
+      "Bash(git commit * -n*)",
+      "Bash(git commit -n*)",
+      "Bash(git push * main*)",
+      "Bash(git push * master*)",
+      "Bash(git push *+main*)",
+      "Bash(git push *+master*)",
+      "Bash(git push *:main*)",
+      "Bash(git push *:master*)",
+      "Bash(git reset --hard*)",
       "Read(//Users/rachel/.zshrc.local)"
     ],
     "ask": [
-      "Bash(dangerouslyDisableSandbox:true)",
-      "Bash(git push *)"
-    ]
+      "mcp__fly-mcp__get_machine_configuration",
+      "mcp__fly-mcp__get_machine_lease",
+      "mcp__fly-mcp__get_machine_metadata",
+      "mcp__fly-mcp__get_machine_metadata_key",
+      "mcp__fly-mcp__list_machine_versions",
+      "mcp__fly-mcp__list_machine_processes",
+      "mcp__fly-mcp__list_postgres_active_queries",
+      "mcp__fly-mcp__list_postgres_slow_queries",
+      "Edit(~/.zprofile)",
+      "Edit(~/.zsh*)"
+    ],
+    "defaultMode": "default"
   },
   "model": "opus",
   "hooks": {
@@ -48,29 +71,55 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/usr/bin/python3 /Users/rachel/.claude/hooks/git-canonical-form.py",
+            "command": "/usr/bin/python3 /Users/rachel/.claude/hooks/runok-gate.py /Users/rachel/.claude-personal/runok.yml",
+            "timeout": 15,
+            "onFailure": "block"
+          },
+          {
+            "type": "command",
+            "command": "/usr/bin/python3 /Users/rachel/.claude/hooks/git-primary-branch-guard.py",
             "if": "Bash(git *)",
             "timeout": 10
           },
           {
             "type": "command",
-            "command": "/usr/bin/python3 /Users/rachel/.claude/hooks/compound-command.py",
+            "command": "/usr/bin/python3 /Users/rachel/.claude/hooks/git-stale-base-guard.py",
+            "if": "Bash(git *)",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "/usr/bin/python3 /Users/rachel/.claude/hooks/resolvable-values.py",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "/usr/bin/python3 /Users/rachel/.claude/hooks/pr-tests-guard.py",
             "timeout": 10
           }
         ]
       }
     ],
-    "UserPromptSubmit": [
+    "PostToolUse": [
       {
-        "matcher": "",
+        "matcher": "Bash",
         "hooks": [
           {
             "type": "command",
-            "command": "echo '{\"hookSpecificOutput\":{\"hookEventName\":\"UserPromptSubmit\",\"additionalContext\":\"High-miss skill (personal): `retrospective` - if you have used the same category of action (DB query, file read, search, API/MCP call, service restart) 5+ times in a row, OR cycled through the same sequence of actions more than once without net progress.\"}}'"
-          },
+            "command": "/usr/bin/python3 /Users/rachel/.claude/hooks/tests-passed-marker.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "Bash",
+        "hooks": [
           {
             "type": "command",
-            "command": "/Users/rachel/.claude/hooks/record-user-activity.sh"
+            "command": "/usr/bin/python3 /Users/rachel/.claude/hooks/tests-passed-marker.py --clear",
+            "timeout": 10
           }
         ]
       }
@@ -78,7 +127,6 @@
   },
   "enabledPlugins": {
     "superpowers@claude-plugins-official": true,
-    "elements-of-style@superpowers-marketplace": true,
     "iterm2-tab-status@jaspersui-marketplace": true
   },
   "extraKnownMarketplaces": {
@@ -87,39 +135,67 @@
         "source": "github",
         "repo": "JasperSui/jaspersui-marketplace"
       }
+    },
+    "devfast": {
+      "source": {
+        "source": "github",
+        "repo": "devdotfast/whiteboard"
+      }
+    }
+  },
+  "outputStyle": "plain",
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "autoAllowBashIfSandboxed": true,
+    "network": {
+      "allowedDomains": [
+        "*.amazonaws.com",
+        "codeload.github.com",
+        "hub.docker.com",
+        "objects.githubusercontent.com",
+        "raw.githubusercontent.com",
+        "registry.npmjs.org"
+      ],
+      "allowLocalBinding": true
+    },
+    "filesystem": {
+      "allowWrite": [
+        "/private/tmp/claude-501",
+        "~/.dolt",
+        "~/.local",
+        "~/.bun",
+        "~/.cache",
+        "~/.npm"
+      ],
+      "denyWrite": [
+        "~/.local/bin",
+        "~/.local/share/claude",
+        "~/.local/share/runok"
+      ],
+      "denyRead": [
+        "~/",
+        "~/.config/gh"
+      ],
+      "allowRead": [
+        "~/coding",
+        "~/.claude",
+        "~/.claude-aligned",
+        "~/.claude-personal",
+        "~/.config",
+        "~/.dolt",
+        "~/.gitconfig",
+        "~/.local",
+        "~/.zprofile",
+        "~/.zshenv",
+        "~/.zshrc",
+        "~/.bun",
+        "~/.cache",
+        "~/.npm"
+      ]
     }
   },
   "promptSuggestionEnabled": false,
   "tui": "fullscreen",
-  "theme": "dark-ansi",
-  "sandbox": {
-    "enabled": true,
-    "autoAllowBashIfSandboxed": true,
-    "excludedCommands": [
-      "c mcp *",
-      "gh *",
-      "git push *",
-      "git fetch *",
-      "git pull *",
-      "git clone *",
-      "git ls-remote *"
-    ],
-    "filesystem": {
-      "allowWrite": [
-        "/private/tmp/claude-501"
-      ]
-    },
-    "network": {
-      "allowedDomains": [
-        "api.bitbucket.org",
-        "bitbucket.org",
-        "*.amazonaws.com",
-        "sentry.io",
-        "*.sentry.io",
-        "*.waterworks.net",
-        "mingle-ionapi.inforcloudsuite.com",
-        "registry.npmjs.org"
-      ]
-    }
-  }
+  "theme": "dark-ansi"
 }

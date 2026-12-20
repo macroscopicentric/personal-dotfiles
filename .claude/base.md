@@ -94,19 +94,18 @@ Always use fully expanded absolute paths — never `~` or relative paths.
 
 Commands run in the harness sandbox, which auto-approves anything it can contain. What costs a prompt is a command the sandbox can't contain.
 
-Three things fall outside it:
+What the sandbox allows is in the active config dir's `settings.json` under `sandbox`; read it there rather than guessing. Temporary files go in the session scratchpad.
 
-- **Writes outside the allowed paths.** Work directories are writable; `/tmp` is not. Temporary files go in the session scratchpad.
-- **Network beyond the allowed domains.** HTTP and HTTPS route through a filtering proxy. Anything else, including git over SSH, does not.
-- **Commands listed in `excludedCommands`,** which run unsandboxed. Both contexts exclude the git network verbs; the work context also excludes qom-meta's `scripts/` tooling.
+Commands leave the sandbox differently per context:
 
-**`excludedCommands` matches the command you invoke, not the processes it spawns.** A script that clones or fetches internally stays sandboxed and fails on the network, even when `git clone *` is excluded — which is why the whole `scripts/` directory is excluded rather than individual git verbs.
+- **Work:** a call leaves only when it sets `dangerouslyDisableSandbox`, and `~/.claude-aligned/runok.yml` then decides allow, ask or deny. A runok denial saying to rerun with the sandbox off is the cue to do exactly that; pipes and chains are fine once the flag is set.
+- **Personal:** `excludedCommands` decides. It matches the command you invoke, not what that command spawns, and a pipe or redirect silently drops the match.
 
-When something fails, read the error before reacting. A sandbox denial says so explicitly (`Operation not permitted`, a proxy authentication error, a `<sandbox_violations>` block). Reach for `dangerouslyDisableSandbox` only on that evidence, never as a first guess — most failures are ordinary bugs.
+When something fails, read the error before reacting. A sandbox denial says so explicitly (`Operation not permitted`, a proxy authentication error, a `<sandbox_violations>` block, or the work context's runok denial). Turn the sandbox off only on that evidence, never as a first guess — most failures are ordinary bugs.
 
 ### Code Changes
 
-- Try to avoid adding "what" comments where possible. Comments that describe what the following code is doing are typically not useful. BUT if you have a "why" comment - why this change is needed, that's useful, and can be left as a comment.
+- Invoke the `writing-code` skill before writing, editing, or reviewing code.
 
 ### Committing
 
@@ -160,8 +159,7 @@ The file tree itself is discoverable with `ls`. What isn't:
 
 ## Standard plugins
 
-Both personal and work contexts use these plugins from `superpowers-marketplace`:
-- `superpowers`
-- `elements-of-style`
+Both personal and work contexts use `superpowers`, installed from
+`claude-plugins-official`.
 
 These must be installed separately in each config directory.
