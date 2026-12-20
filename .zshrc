@@ -14,6 +14,28 @@ alias ltree="ls -R | grep ":$" | sed -e 's/:$//' -e 's/[^-][^\/]*\//--/g' -e 's/
 alias c="CLAUDE_CONFIG_DIR=~/.claude-personal claude"
 alias ca="CLAUDE_CONFIG_DIR=~/.claude-aligned claude"
 
+# Copies hand-written Claude config into personal-dotfiles, which is a backup pushed to
+# public GitHub. Live config stays in ~/.claude and ~/.claude-personal.
+# No --delete: the backup's .claude/skills combines both config dirs, so mirroring either
+# one would wipe the other's skills. Remove retired files from the backup by hand.
+claude-backup() {
+  setopt local_options err_return
+  local repo=~/coding/personal-dotfiles
+  rsync -a ~/.claude/base.md "$repo/.claude/"
+  rsync -a ~/.claude/commands/ "$repo/.claude/commands/"
+  # herdr installs and overwrites its own hook, so it isn't ours to back up.
+  rsync -a --exclude herdr-agent-state.sh --exclude __pycache__ --exclude .pytest_cache \
+    ~/.claude/hooks/ "$repo/.claude/hooks/"
+  rsync -a ~/.claude/skills/ "$repo/.claude/skills/"
+  # The personal profile's symlinked skills point back into ~/.claude/skills, copied above.
+  # synced/ holds skills synced from claude.ai, not written here.
+  rsync -a --no-links --exclude synced --exclude .trash \
+    ~/.claude-personal/skills/ "$repo/.claude/skills/"
+  rsync -a ~/.claude-personal/output-styles/ "$repo/.claude/output-styles/"
+  rsync -a ~/.claude-personal/CLAUDE.md ~/.claude-personal/settings.json "$repo/.claude-personal/"
+  git -C "$repo" status --short
+}
+
 alias gst="git status"
 alias gd="git diff"
 
@@ -105,6 +127,42 @@ eval "$(pyenv virtualenv-init -)"
 # ruby
 alias be="bundle exec"
 if which rbenv > /dev/null; then eval "$(rbenv init - zsh)"; fi
+
+# java
+# mvn doesn't play nicely with the claude code sandbox egress proxy (java ignores
+# HTTPS_PROXY).
+mvn() {
+  if [[ $HTTPS_PROXY != http://*:*@127.0.0.1:* ]]; then
+    command mvn "$@"
+    return
+  fi
+  local p=${HTTPS_PROXY#http://}
+  local creds=${p%@*} hp=${p##*@}
+  local settings
+  settings=$(mktemp "${TMPDIR:-/tmp}/mvn-sandbox-settings.XXXXXX") || return
+  chmod 600 "$settings"
+  cat > "$settings" <<EOF
+<settings>
+  <proxies>
+    <proxy>
+      <id>claude-sandbox</id>
+      <active>true</active>
+      <protocol>https</protocol>
+      <host>${hp%:*}</host>
+      <port>${hp##*:}</port>
+      <username>${creds%%:*}</username>
+      <password>${creds#*:}</password>
+      <nonProxyHosts>localhost|127.0.0.1</nonProxyHosts>
+    </proxy>
+  </proxies>
+</settings>
+EOF
+  command mvn -gs "$settings" "$@"
+  local rc=$?
+  rm -f "$settings"
+  return $rc
+}
+
 
 #
 # Prompt Shenanigans
