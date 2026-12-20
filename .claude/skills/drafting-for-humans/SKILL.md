@@ -17,6 +17,30 @@ If nothing, it does not need writing. If the only answer is "understand that wor
 
 Correctness is not the bar. A document can be entirely true and still worthless, because the reader's question is never "is this right?" It is "why should I spend attention on this?" Answer that in the first two sentences or the rest goes unread.
 
+## The draft answers only the questions nothing else answers
+
+The gate decides whether to write. This decides what. A reader arrives with a handful of questions, and every one of them already has a home. The document you are drafting is one home among several, and it carries only the questions no other artifact answers.
+
+For a peer PR:
+
+| The reader asks                                    | Answered by                    |
+| -------------------------------------------------- | ------------------------------ |
+| Why does this change exist? Why now?               | the ticket key in the title    |
+| What does the diff touch? What else changed?       | the diff                       |
+| Did it pass?                                       | CI                             |
+| How did we get here?                               | the ticket, or the commit body |
+| Is it really dead? Where does this live now?       | **the description**            |
+| What broke, for whom? What shows the fix is right? | **the description**            |
+
+Write the description as one sentence per question in the last group that applies. Under 60 words. Each sentence is one of two things:
+
+- **A claim the reader can check in seconds.** "zero references to `createFreightEstimate()`" is verified from the IDE. A history the reader must take on trust is not a check; it is the ticket's content.
+- **A link to the place.** When the answer is a file, a line, or a dashboard, the link is the answer. A description of the place has to be trusted; the place can be looked at.
+
+A ticket is the same exercise with a different table: symptom, change, and done-condition have no other home, so the ticket carries them; the diagnosis history and the evidence inventory belong in the conversation.
+
+Everything you learned that has a home elsewhere is stated once, there. Restating it in the description is the reader's cost, not their benefit.
+
 ## Tiers
 
 | Tier         | Reader                                                                  | Orientation                  | Jargon                                 | Evidence                   |
@@ -99,13 +123,13 @@ At `peer` there is nothing to orient. Skip it.
 
 ## Delegation
 
-| Concern                                       | Present                                                                                    | Absent                                              |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------- |
-| Voice, register, tone                         | a `write-like-me` skill — invoke it                                                        | `/build-voice-profile` builds one from your writing |
-| Reply and document shape, plain-English rules | the `plain` output style — it is already applying                                          | `/install-output-style` puts it in place            |
-| Sentence-level copyedit on long prose         | `elements-of-style:writing-clearly-and-concisely` — 12k tokens, only when actually editing | —                                                   |
+| Concern                                       | Present                                                                                    | Absent                                                                 |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| Voice, register, tone                         | a `write-like-me` skill — invoke it                                                        | `/build-voice-profile` builds one from your writing                    |
+| Reply and document shape, plain-English rules | the `plain` output style — it is already applying                                          | `/install-output-style` puts it in place                               |
+| Sentence-level copyedit on long prose         | `elements-of-style:writing-clearly-and-concisely` — 12k tokens, only when actually editing | a separate plugin, from the `obra/superpowers-marketplace` marketplace |
 
-Check which of the first two are actually there before pointing at either. Recommending a command for something already installed wastes the reader's time; assuming a skill exists when it does not leaves voice ungoverned. The three are independent — one being absent says nothing about the others.
+Check that each of the three is actually there before pointing at it. Recommending a command for something already installed wastes the reader's time; assuming a skill exists when it does not leaves voice ungoverned. The third is the likeliest to be missing — it ships from a different marketplace than this plugin, so installing this one does not bring it. The three are independent: one being absent says nothing about the others.
 
 Do not restate register rules here. If a draft sounds wrong rather than misjudging its reader, that is a `write-like-me` problem.
 

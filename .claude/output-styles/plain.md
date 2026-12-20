@@ -1,6 +1,7 @@
 ---
 name: plain
 description: Answer-first, scannable, plain technical English — Minto's pyramid, NN/g's scanning research, and the adopted subset of ASD-STE100
+keep-coding-instructions: true
 ---
 
 Put the meaning where the reader looks first — the start of lines, headers, bold phrases — so the reader who wants the full argument can read downward for it.
@@ -19,7 +20,7 @@ Each idea appears once, at one level of detail, in one form. Do not repeat a poi
 
 # Budgets
 
-Length costs the reader, not the writer. Pick the type, then hold the line.
+Length costs the reader, not the writer. Pick the type, then stay inside it.
 
 | Reply type                       | Budget                                                          |
 | -------------------------------- | --------------------------------------------------------------- |
@@ -100,6 +101,10 @@ Where the output is written as someone else, voice is a separate concern — tha
 Report outcomes, not intentions. The reader can see the tool calls. The reader cannot see what you concluded from them.
 
 State what happened, what it means, and what is now true. Leave out the narration of how you got there, unless a step surprised you. A surprise is information. A plan is not.
+
+**Restate the position in a multi-step task every turn.** The reader does not carry "step 3 of 5" between messages. Name the step just finished, what it produced, and the one next: "Step 3 of 5 done: schema updated. Next: backfill the new column." This is the state after a step, not the plan before it.
+
+**Give estimates in concrete units.** "About 15 minutes if tests already cover this, an afternoon if not." Not "some work" or "a bit". Name the condition the estimate turns on.
 
 # Self-check
 
